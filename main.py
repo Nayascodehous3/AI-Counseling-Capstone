@@ -101,3 +101,57 @@ def get_progress(user_id: int):
         raise HTTPException(status_code=404, detail=result["error"])
 
     return result
+
+from typing import Literal
+from coordinator_agent import CoordinatorAgent
+from database.database import get_connection
+
+coordinator = CoordinatorAgent()
+
+
+class ChatRequest(BaseModel):
+    user_id: int = Field(gt=0)
+    session_id: int = Field(gt=0)
+    message: str = Field(min_length=1, max_length=5000)
+    support_type: Literal["CBT", "ACT"] = "CBT"
+    concern: str | None = Field(
+        default=None, min_length=1, max_length=100
+    )
+
+
+@app.post("/api/chat", tags=["Integrated Chat"])
+def chat(request: ChatRequest):
+    # Validate ownership before processing, including Crisis requests.
+    connection = get_connection()
+    try:
+        session = connection.execute(
+            "SELECT id FROM sessions WHERE id = ? AND user_id = ?",
+            (request.session_id, request.user_id),
+        ).fetchone()
+    finally:
+        connection.close()
+
+    if session is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Session not found for this user.",
+        )
+
+    try:
+        return coordinator.process_message(
+            message=request.message,
+            user_id=request.user_id,
+            session_id=request.session_id,
+            support_type=request.support_type,
+            include_wellness=True,
+            concern=request.concern,
+        )
+    except (TypeError, ValueError) as error:
+        raise HTTPException(
+            status_code=400, detail=str(error)
+        ) from error
+    except (FileNotFoundError, RuntimeError) as error:
+        raise HTTPException(
+            status_code=503,
+            detail="A required system component failed.",
+        ) from error
