@@ -1,33 +1,46 @@
+
+import os
+
+from dotenv import load_dotenv
+from google import genai
+
+
 class CBTAgent:
     """
     Educational CBT-Inspired Agent.
 
-    Helps the user reflect on stressful thoughts and
-    explore other ways of looking at a situation.
+    Helps users reflect on stressful thoughts and
+    explore different ways of looking at situations.
     """
-     
+
     def __init__(self):
         self.name = "CBT Agent"
 
+        load_dotenv()
+        api_key = os.getenv("GEMINI_API_KEY")
+
+        self.client = (
+            genai.Client(api_key=api_key)
+            if api_key else None
+        )
+
     def respond(self, user_message):
-        #Making sure the user entered text
-        if not isinstance(user_message,str):
+        if not isinstance(user_message, str):
             return {
-                "agent":self.name,
+                "agent": self.name,
                 "status": "error",
                 "response": "Could you tell me a little about what's on your mind?"
             }
 
         message = user_message.strip()
-        #Asking user to share if message is empty
+
         if not message:
             return {
                 "agent": self.name,
                 "status": "error",
-                "response": "Mind sharing your concerns?You can share as much or as little as you'd like."
+                "response": "Mind sharing your concerns? You can share as much or as little as you'd like."
             }
 
-        #Thought Reflection Exercise
         exercise = {
             "name": "Diving Into Thoughts",
             "steps": [
@@ -39,17 +52,51 @@ class CBTAgent:
             ]
         }
 
+        fallback_response = (
+            "It sounds like this has been on your mind. "
+            "Sometimes, when something stressful happens, "
+            "it's easy to get caught up in one way of looking "
+            "at it. We can take a moment to explore that thought "
+            "together, without judging how you're feeling."
+        )
+
+        response = fallback_response
+
+        if self.client:
+            try:
+                prompt = f"""
+                You are an educational CBT-inspired support assistant.
+
+                The user shared: {message}
+
+                Write a natural, supportive response that:
+                - Acknowledges the specific concern they shared.
+                - Helps them reflect on their thoughts.
+                - Encourages a more balanced perspective.
+                - Sounds warm, conversational, and human.
+                - Uses 2 to 4 sentences.
+                - Does not diagnose or claim to provide therapy.
+                - Does not make assumptions about the user's situation.
+
+                Only provide the response. Do not include a heading.
+                """
+
+                result = self.client.interactions.create(
+                    model="gemini-3.5-flash-lite",
+                    input=prompt
+                )
+
+                if result.output_text and result.output_text.strip():
+                    response = result.output_text.strip()
+
+            except Exception:
+                response = fallback_response
+
         return {
             "agent": self.name,
             "status": "success",
             "user_message": message,
-            "response": (
-                "It sounds like this has been on your mind. "
-                "Sometimes, when something stressful happens, "
-                "it's easy to get caught up in one way of looking "
-                "at it. We can take a moment to explore that thought "
-                "together, without judging how you're feeling."
-            ),
+            "response": response,
             "exercise": exercise,
             "follow_up": (
                 "What makes this thought feel true, and is there "

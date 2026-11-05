@@ -1,7 +1,7 @@
 
 import unittest
 
-from agents import CBTAgent, ACTAgent
+from COSC490_Project5.agents import CBTAgent, ACTAgent
 
 
 class TestCBTAgent(unittest.TestCase):
