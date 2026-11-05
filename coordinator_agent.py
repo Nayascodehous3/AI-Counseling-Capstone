@@ -1,4 +1,4 @@
-# Connects intake, safety screening, referrals, and emotion prediction.
+# Connects intake, safety, referrals, emotion, and CBT/ACT support.
 
 import json
 
@@ -6,15 +6,25 @@ from intake_agent import collect_intake
 from emotion_agent import EmotionAgent
 from COSC490_Project5.agents.safety_agent import SafetyAgent
 from COSC490_Project5.agents.referral_agent import ReferralAgent
+from COSC490_Project5.agents.cbt_agent import CBTAgent
+from COSC490_Project5.agents.act_agent import ACTAgent
 
 
 class CoordinatorAgent:
     def __init__(self):
         self.safety_agent = SafetyAgent()
         self.referral_agent = ReferralAgent()
+        self.cbt_agent = CBTAgent()
+        self.act_agent = ACTAgent()
         self.emotion_agent = None
 
-    def process_message(self, message, user_id=None, session_id=None):
+    def process_message(
+        self,
+        message,
+        user_id=None,
+        session_id=None,
+        support_type="CBT",
+    ):
         if not isinstance(message, str):
             raise TypeError("Message must be text.")
 
@@ -23,7 +33,7 @@ class CoordinatorAgent:
         if not message:
             raise ValueError("Please enter a message.")
 
-        # Safety must be assessed before emotion or ordinary support.
+        # Safety screening comes before ordinary support.
         try:
             safety = self.safety_agent.evaluate_risk(message)
             risk = safety["risk_level"]
@@ -52,26 +62,84 @@ class CoordinatorAgent:
             "progress": None,
         }
 
-        if risk in {"elevated", "crisis"}:
+        # Crisis requests never reach emotion or CBT/ACT agents.
+        if risk == "crisis":
+            result["support_type"] = "safety"
             result["response"] = (
                 safety["message"]
                 + "\n\n"
                 + referral_result["disclaimer"]
             )
-
-        # Crisis routing skips emotion and ordinary support.
-        if risk == "crisis":
-            result["support_type"] = "safety"
             return result
 
-        # Load the emotion model only when needed.
+        if not isinstance(support_type, str):
+            raise TypeError("Support type must be text.")
+
+        selected_support = support_type.strip().upper()
+
+        if selected_support not in {"CBT", "ACT"}:
+            raise ValueError("Support type must be CBT or ACT.")
+
         if self.emotion_agent is None:
             self.emotion_agent = EmotionAgent()
 
         emotion_result = self.emotion_agent.predict(message)
         result["emotion"] = emotion_result["emotion"]
 
-        # CBT/ACT and Member Four's agents still need connecting.
+        agent = (
+            self.cbt_agent
+            if selected_support == "CBT"
+            else self.act_agent
+        )
+
+        try:
+            support = agent.respond(message)
+
+            if support.get("status") != "success":
+                raise ValueError("Support agent reported an error.")
+
+            support_text = support["response"]
+
+            if not isinstance(support_text, str) or not support_text.strip():
+                raise ValueError("Support agent returned no response.")
+
+            response_parts = []
+
+            if risk == "elevated":
+                response_parts.append(safety["message"])
+
+            response_parts.append(support_text)
+
+            # Keep Elevated support brief; exercises are Low-risk only.
+            if risk == "low":
+                exercise = support.get("exercise")
+
+                if exercise:
+                    exercise_lines = [exercise["name"]]
+
+                    for number, step in enumerate(
+                        exercise["steps"], start=1
+                    ):
+                        exercise_lines.append(f"{number}. {step}")
+
+                    response_parts.append("\n".join(exercise_lines))
+
+                if support.get("follow_up"):
+                    response_parts.append(support["follow_up"])
+
+            response_parts.append(
+                support.get("disclaimer")
+                or referral_result["disclaimer"]
+            )
+
+            result["support_type"] = selected_support
+            result["response"] = "\n\n".join(response_parts)
+
+        except Exception as error:
+            raise RuntimeError(
+                f"{selected_support} support generation failed."
+            ) from error
+
         return result
 
 
@@ -88,8 +156,8 @@ if __name__ == "__main__":
 
         print(json.dumps(result, indent=2))
         print(
-            "Safety and Referral agents connected. "
-            "CBT/ACT and wellness/database connections are pending."
+            "Safety, Referral, and basic CBT/ACT agents connected. "
+            "AI API and wellness/database/API integration remain pending."
         )
     except (TypeError, ValueError, FileNotFoundError, RuntimeError) as error:
         print(f"Error: {error}")
