@@ -1,7 +1,8 @@
-# Connects intake, safety, referrals, emotion, and CBT/ACT support.
+# Connects intake, safety, referrals, emotion, CBT/ACT, and wellness.
 
 import json
 
+from wellness_bridge import add_wellness_data
 from intake_agent import collect_intake
 from emotion_agent import EmotionAgent
 from COSC490_Project5.agents.safety_agent import SafetyAgent
@@ -24,6 +25,8 @@ class CoordinatorAgent:
         user_id=None,
         session_id=None,
         support_type="CBT",
+        include_wellness=False,
+        concern=None,
     ):
         if not isinstance(message, str):
             raise TypeError("Message must be text.")
@@ -42,6 +45,7 @@ class CoordinatorAgent:
                 raise ValueError("Unexpected safety risk level.")
 
             referral_result = self.referral_agent.get_referrals(risk)
+
         except Exception as error:
             raise RuntimeError(
                 "Safety screening or referral routing failed. "
@@ -62,7 +66,7 @@ class CoordinatorAgent:
             "progress": None,
         }
 
-        # Crisis requests never reach emotion or CBT/ACT agents.
+        # Crisis requests skip emotion, CBT/ACT, and wellness.
         if risk == "crisis":
             result["support_type"] = "safety"
             result["response"] = (
@@ -80,6 +84,7 @@ class CoordinatorAgent:
         if selected_support not in {"CBT", "ACT"}:
             raise ValueError("Support type must be CBT or ACT.")
 
+        # Load the emotion model only when needed.
         if self.emotion_agent is None:
             self.emotion_agent = EmotionAgent()
 
@@ -110,7 +115,7 @@ class CoordinatorAgent:
 
             response_parts.append(support_text)
 
-            # Keep Elevated support brief; exercises are Low-risk only.
+            # Reflection exercises are included for Low-risk results.
             if risk == "low":
                 exercise = support.get("exercise")
 
@@ -140,6 +145,10 @@ class CoordinatorAgent:
                 f"{selected_support} support generation failed."
             ) from error
 
+        # Optional database and wellness integration.
+        if include_wellness:
+            result = add_wellness_data(result, concern)
+
         return result
 
 
@@ -157,7 +166,9 @@ if __name__ == "__main__":
         print(json.dumps(result, indent=2))
         print(
             "Safety, Referral, and basic CBT/ACT agents connected. "
-            "AI API and wellness/database/API integration remain pending."
+            "Wellness storage is optional and disabled in this terminal demo. "
+            "AI API and FastAPI chat integration remain pending."
         )
+
     except (TypeError, ValueError, FileNotFoundError, RuntimeError) as error:
         print(f"Error: {error}")
