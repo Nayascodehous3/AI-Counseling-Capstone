@@ -9,10 +9,16 @@ class SafetyAgent:
             "suicide",
             "suicidal",
             "end my life",
+            "ending my life",
+            "end my own life",
+            "ending my own life",
+            "take my own life",
+            "taking my own life",
             "kill myself",
             "hurt myself",
             "hopeless",
         ]
+        
         self.elevated_keywords = [
             "overwhelmed",
             "can't cope",
