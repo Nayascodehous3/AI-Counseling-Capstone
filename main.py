@@ -1,4 +1,5 @@
 from api.member4_routes import router as member4_router
+from api.integration_routes import router as integration_router
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
@@ -25,7 +26,8 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan
 )
-app.include_router(member4_router)
+app.router.include_router(member4_router)
+app.router.include_router(integration_router)
 
 goal_agent = GoalAgent()
 resource_agent = ResourceAgent()
