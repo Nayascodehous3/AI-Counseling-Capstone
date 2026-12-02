@@ -8,7 +8,9 @@ from agents.goal_agent import GoalAgent
 from agents.resource_agent import ResourceAgent
 from agents.progress_agent import ProgressAgent
 from database.database import initialize_database
-
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -155,3 +157,21 @@ def chat(request: ChatRequest):
             status_code=503,
             detail="A required system component failed.",
         ) from error
+    # ==========================================
+# MINDSPACE FRONTEND INTEGRATION
+# ==========================================
+
+FRONTEND_DIR = Path(__file__).resolve().parent / "frontend"
+
+app.mount(
+    "/static",
+    StaticFiles(directory=str(FRONTEND_DIR)),
+    name="static"
+)
+
+
+@app.get("/mindspace", include_in_schema=False)
+def serve_frontend():
+    return FileResponse(
+        str(FRONTEND_DIR / "index.html")
+    )
