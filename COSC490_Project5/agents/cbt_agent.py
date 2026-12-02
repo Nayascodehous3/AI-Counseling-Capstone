@@ -88,9 +88,16 @@ class CBTAgent:
 
                 if result.output_text and result.output_text.strip():
                     response = result.output_text.strip()
+                    print("[CBT Agent] Gemini response generated successfully.")
+                else:
+                    print("[CBT Agent] Using fallback: empty Gemini response.")
 
-            except Exception:
+            except Exception as error:
+                print(f"[CBT Agent] Using fallback: {type(error).__name__}")
                 response = fallback_response
+
+        else:
+            print("[CBT Agent] Using fallback: Gemini client unavailable.")
 
         return {
             "agent": self.name,

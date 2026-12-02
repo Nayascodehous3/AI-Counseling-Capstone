@@ -98,9 +98,16 @@ class ACTAgent:
 
                 if result.output_text and result.output_text.strip():
                     response = result.output_text.strip()
+                    print("[ACT Agent] Gemini response generated successfully.")
+                else:
+                    print("[ACT Agent] Using fallback: empty Gemini response.")
 
-            except Exception:
+            except Exception as error:
+                print(f"[ACT Agent] Using fallback: {type(error).__name__}")
                 response = fallback_response
+
+        else:
+            print("[ACT Agent] Using fallback: Gemini client unavailable.")
 
         return {
             "agent": self.name,

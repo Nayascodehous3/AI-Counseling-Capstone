@@ -11,8 +11,8 @@
 const API_BASE = "";
 const MEMBER4 = "/api/member4";
 
-const USER_ID = 25;
-const SESSION_ID = 11;
+let USER_ID = null;
+let SESSION_ID = null;
 
 function $(id) {
     return document.getElementById(id);
@@ -861,7 +861,43 @@ function bindForm(formId, handler) {
 // 12. INITIALIZE APPLICATION
 // ==========================================
 
+// Initialize the local demonstration user
+async function initializeDemoUser() {
+    try {
+        const data = await apiRequest("/api/demo/setup", {
+            method: "POST"
+        });
+
+        USER_ID = data.user_id;
+        SESSION_ID = data.session_id;
+
+        console.log("Demo user initialized successfully.");
+        console.log("User ID:", USER_ID);
+        console.log("Session ID:", SESSION_ID);
+
+        return true;
+
+    } catch (error) {
+        console.error("Demo initialization failed:", error);
+
+        const status = document.getElementById("connectionStatus");
+
+        if (status) {
+            status.textContent = "Setup failed";
+            status.classList.remove("connected");
+            status.classList.add("disconnected");
+        }
+
+        return false;
+    }
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
+        const initialized = await initializeDemoUser();
+
+    if (!initialized) {
+        return;
+    }
     initializeNavigation();
 
     bindForm("goalForm", createGoal);
