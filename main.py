@@ -8,7 +8,9 @@ from agents.goal_agent import GoalAgent
 from agents.resource_agent import ResourceAgent
 from agents.progress_agent import ProgressAgent
 from database.database import initialize_database
-
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -155,3 +157,92 @@ def chat(request: ChatRequest):
             status_code=503,
             detail="A required system component failed.",
         ) from error
+    # ==========================================
+# MINDSPACE FRONTEND INTEGRATION
+# ==========================================
+
+FRONTEND_DIR = Path(__file__).resolve().parent / "frontend"
+
+app.mount(
+    "/static",
+    StaticFiles(directory=str(FRONTEND_DIR)),
+    name="static"
+)
+
+
+@app.get("/mindspace", include_in_schema=False)
+def serve_frontend():
+    return FileResponse(
+        str(FRONTEND_DIR / "index.html")
+    )
+
+# ==========================================
+# LOCAL DEMONSTRATION USER CONFIGURATION
+# ==========================================
+
+@app.post("/api/demo/setup", tags=["Demo Setup"])
+def setup_demo_user():
+    connection = get_connection()
+
+    try:
+        connection.execute(
+            """
+            INSERT OR IGNORE INTO users (username)
+            VALUES (?)
+            """,
+            ("mindspace_demo",)
+        )
+
+        user = connection.execute(
+            """
+            SELECT id FROM users
+            WHERE username = ?
+            """,
+            ("mindspace_demo",)
+        ).fetchone()
+
+        user_id = user[0]
+
+        session = connection.execute(
+            """
+            SELECT id FROM sessions
+            WHERE user_id = ?
+            ORDER BY id DESC
+            LIMIT 1
+            """,
+            (user_id,)
+        ).fetchone()
+
+        if session is None:
+            cursor = connection.execute(
+                """
+                INSERT INTO sessions (user_id)
+                VALUES (?)
+                """,
+                (user_id,)
+            )
+
+            session_id = cursor.lastrowid
+
+        else:
+            session_id = session[0]
+
+        connection.commit()
+
+        return {
+            "user_id": user_id,
+            "session_id": session_id,
+            "username": "mindspace_demo",
+            "status": "success"
+        }
+
+    except Exception as error:
+        connection.rollback()
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to initialize demonstration user."
+        ) from error
+
+    finally:
+        connection.close()

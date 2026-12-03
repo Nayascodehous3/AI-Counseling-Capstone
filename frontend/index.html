@@ -1,0 +1,463 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MindSpace | AI Wellness Support</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+<script src="/static/script.js" defer></script>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <h1>MindSpace<span>.</span></h1>
+            <p>AI Wellness Support</p>
+        </div>
+
+        <nav class="navigation" aria-label="Main navigation">
+            <button class="nav-link active" data-page="dashboard">
+                Dashboard
+            </button>
+
+            <button class="nav-link" data-page="chat">
+                AI Wellness Assistant
+            </button>
+
+            <button class="nav-link" data-page="goals">
+                My Goals
+            </button>
+
+            <button class="nav-link" data-page="checkins">
+                Emotional Check-ins
+            </button>
+
+            <button class="nav-link" data-page="resources">
+                Resources
+            </button>
+
+            <button class="nav-link" data-page="progress">
+                My Progress
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>Morgan State University</p>
+            <p>COSC 490 Senior Capstone</p>
+            <small>Educational Prototype</small>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h2 id="pageTitle">Dashboard</h2>
+                <p>Your wellness journey starts here.</p>
+            </div>
+
+            <div class="connection-status" id="connectionStatus">
+                Not connected
+            </div>
+        </header>
+
+        <!-- DISCLAIMER -->
+        <div class="disclaimer">
+            <strong>Important:</strong>
+            MindSpace is an educational wellness prototype.
+            It does not provide medical diagnoses, professional
+            counseling, or emergency services.
+            If you are in immediate danger, call 911 in the U.S.
+            For crisis support, call or text 988.
+            Use fictional information for demonstration purposes.
+        </div>
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="page active">
+
+            <div class="welcome-banner">
+                <h2>Welcome to your wellness space.</h2>
+                <p>
+                    Explore supportive exercises, set personal goals,
+                    and reflect on your emotional well-being.
+                </p>
+
+                <button class="primary-btn" data-page="chat">
+                    Start a Conversation
+                </button>
+            </div>
+
+            <div class="stats-grid">
+
+                <article class="stat-card">
+                    <p>Active Goals</p>
+                    <h2 id="activeGoals">--</h2>
+                </article>
+
+                <article class="stat-card">
+                    <p>Completed Goals</p>
+                    <h2 id="completedGoals">--</h2>
+                </article>
+
+                <article class="stat-card">
+                    <p>Emotional Check-ins</p>
+                    <h2 id="totalCheckins">--</h2>
+                </article>
+
+                <article class="stat-card">
+                    <p>Completed Exercises</p>
+                    <h2 id="totalExercises">--</h2>
+                </article>
+
+            </div>
+
+            <div class="dashboard-grid">
+
+                <article class="panel">
+                    <h3>Your Wellness Progress</h3>
+
+                    <div class="progress-track">
+                        <div id="dashboardProgressBar"
+                             class="progress-fill"
+                             style="width: 0%">
+                        </div>
+                    </div>
+
+                    <h2 id="dashboardProgressPercent">--</h2>
+
+                    <p>Goal completion rate</p>
+                </article>
+
+                <article class="panel">
+                    <h3>How MindSpace Works</h3>
+
+                    <p>
+                        Our multi-agent system coordinates emotional
+                        analysis, safety screening, supportive exercises,
+                        goal setting, resources and progress tracking.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- AI CHAT -->
+        <section id="chat" class="page" hidden>
+
+            <div class="panel">
+
+                <h2>AI Wellness Assistant</h2>
+
+                <p>
+                    Explore educational CBT and ACT wellness exercises.
+                </p>
+
+                <div class="form-group">
+                    <label for="supportType">Support Type</label>
+
+                    <select id="supportType">
+                        <option value="CBT">
+                            Cognitive Behavioral Therapy (CBT)
+                        </option>
+
+                        <option value="ACT">
+                            Acceptance and Commitment Therapy (ACT)
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="chatConcern">Concern</label>
+
+                    <select id="chatConcern">
+                        <option value="">Select a concern (optional)</option>
+                        <option value="stress">Stress</option>
+                        <option value="anxiety">Anxiety</option>
+                        <option value="sadness">Sadness</option>
+                        <option value="sleep">Sleep</option>
+                        <option value="motivation">Motivation</option>
+                    </select>
+                </div>
+
+                <div id="chatMessages"
+                     class="chat-messages"
+                     role="log"
+                     aria-live="polite">
+
+                    <div class="message assistant-message">
+                        Welcome to MindSpace. What would you like
+                        to reflect on today?
+                    </div>
+
+                </div>
+
+                <form id="chatForm" class="chat-form">
+
+                    <label for="chatInput">Your message</label>
+
+                    <textarea
+                        id="chatInput"
+                        placeholder="Enter a fictional demonstration message..."
+                        maxlength="2000"
+                        required
+                    ></textarea>
+
+                    <button type="submit" class="primary-btn">
+                        Send Message
+                    </button>
+
+                </form>
+
+                <div id="chatStatus" role="status"></div>
+
+                <div id="safetyNotice"
+                     class="safety-notice"
+                     role="alert"
+                     hidden>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- WELLNESS GOALS -->
+        <section id="goals" class="page" hidden>
+
+            <div class="panel">
+
+                <h2>My Wellness Goals</h2>
+
+                <p>Create small, achievable wellness goals.</p>
+
+                <form id="goalForm">
+
+                    <div class="form-group">
+                        <label for="goalInput">New Goal</label>
+
+                        <input
+                            type="text"
+                            id="goalInput"
+                            placeholder="Example: Journal for 10 minutes"
+                            maxlength="500"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="primary-btn">
+                        Add Goal
+                    </button>
+
+                </form>
+
+                <div id="goalStatus" role="status"></div>
+
+            </div>
+
+            <div class="panel">
+                <h3>Your Goals</h3>
+
+                <div id="goalList">
+                    <p>No goals loaded yet.</p>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- EMOTIONAL CHECK-INS -->
+        <section id="checkins" class="page" hidden>
+
+            <div class="panel">
+
+                <h2>Emotional Check-ins</h2>
+
+                <p>Reflect on how you are feeling today.</p>
+
+                <form id="checkinForm">
+
+                    <div class="form-group">
+                        <label for="moodSelect">Current Emotion</label>
+
+                        <select id="moodSelect" required>
+                            <option value="">Select an emotion</option>
+                            <option value="happy">Happy</option>
+                            <option value="sad">Sad</option>
+                            <option value="anxious">Anxious</option>
+                            <option value="stressed">Stressed</option>
+                            <option value="angry">Angry</option>
+                            <option value="neutral">Neutral</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="primary-btn">
+                        Save Check-in
+                    </button>
+
+                </form>
+
+                <div id="checkinStatus" role="status"></div>
+
+            </div>
+
+            <div class="panel">
+
+                <h3>Check-in History</h3>
+
+                <div id="checkinHistory">
+                    <p>No check-ins loaded yet.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- RESOURCES -->
+        <section id="resources" class="page" hidden>
+
+            <div class="panel">
+
+                <h2>Wellness Resources</h2>
+
+                <p>
+                    Discover educational resources based on your concern.
+                </p>
+
+                <form id="resourceForm">
+
+                    <div class="form-group">
+                        <label for="resourceConcern">
+                            Select a Concern
+                        </label>
+
+                        <select id="resourceConcern" required>
+                            <option value="">Choose a concern</option>
+                            <option value="stress">Stress</option>
+                            <option value="anxiety">Anxiety</option>
+                            <option value="sadness">Sadness</option>
+                            <option value="sleep">Sleep</option>
+                            <option value="motivation">Motivation</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="primary-btn">
+                        Find Resources
+                    </button>
+
+                </form>
+
+                <div id="resourceResults" aria-live="polite"></div>
+
+            </div>
+
+            <div class="panel">
+
+                <h3>Crisis and Professional Support</h3>
+
+                <p>
+                    If you need immediate emotional or crisis support
+                    in the United States, call or text 988.
+                </p>
+
+                <a href="https://988lifeline.org/"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Visit the 988 Suicide & Crisis Lifeline
+                </a>
+
+                <p>For immediate danger, call 911.</p>
+
+            </div>
+
+        </section>
+
+        <!-- PROGRESS TRACKING -->
+        <section id="progress" class="page" hidden>
+
+            <div class="panel">
+
+                <h2>My Wellness Progress</h2>
+
+                <p>Review your goals and wellness activities.</p>
+
+                <div class="progress-track">
+                    <div id="mainProgressBar"
+                         class="progress-fill"
+                         style="width: 0%">
+                    </div>
+                </div>
+
+                <h2 id="mainProgressPercent">--</h2>
+
+                <div id="progressDetails">
+                    <p>No progress data loaded yet.</p>
+                </div>
+
+                <button id="refreshProgress"
+                        class="primary-btn"
+                        type="button">
+                    Refresh Progress
+                </button>
+
+            </div>
+
+            <div class="panel">
+
+                <h3>Record a Completed Exercise</h3>
+
+                <form id="exerciseForm">
+
+                    <div class="form-group">
+                        <label for="exerciseName">Exercise</label>
+
+                        <select id="exerciseName" required>
+                            <option value="">Select an exercise</option>
+                            <option value="Breathing Exercise">
+                                Breathing Exercise
+                            </option>
+                            <option value="Grounding Exercise">
+                                Grounding Exercise
+                            </option>
+                            <option value="Guided Journaling">
+                                Guided Journaling
+                            </option>
+                            <option value="Mindfulness">
+                                Mindfulness
+                            </option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="primary-btn">
+                        Mark as Completed
+                    </button>
+
+                </form>
+
+                <div id="exerciseStatus" role="status"></div>
+
+                <h3>Exercise History</h3>
+
+                <div id="exerciseHistory">
+                    <p>No exercises loaded yet.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="main-footer">
+            <p>MindSpace | Multi-Agent AI Counseling Support System</p>
+            <p>Morgan State University | COSC 490</p>
+        </footer>
+
+    </main>
+
+</body>
+</html>

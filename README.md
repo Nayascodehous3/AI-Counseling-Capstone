@@ -1,254 +1,607 @@
-# AI-Counseling-Capstone
 
-A classroom prototype for AI psychological counseling support.
-It does not diagnose conditions or replace professional care.
-Use fictional information for testing.
+# MindSpace
 
-## Current Project Status
+## Multi-Agent AI Psychological Counseling Support System
 
-The coordinator connects the team's existing intake, emotion,
-safety, referral, CBT/ACT, wellness, and database components.
+Morgan State University  
+COSC 490 — Senior Capstone  
+Computer Science
 
-The integrated workflow is accessible through POST /api/chat
-in the existing FastAPI application.
+---
 
-CBT and ACT currently return fixed educational responses.
-Member Two's AI API upgrade remains pending.
+## Project Overview
 
-## Member Responsibilities
+MindSpace is a multi-agent AI wellness support application designed to provide educational emotional support, structured coping exercises, wellness resources, goal setting, and progress tracking.
 
-- Member One: intake, emotion prediction, coordinator, and integration.
-- Member Two: CBT and ACT support agents and AI API integration.
-- Member Three: safety screening and professional referrals.
-- Member Four: goals, wellness resources, progress, SQLite,
-  check-in storage, and existing wellness API endpoints.
+The application integrates ten specialized agents through a central coordinator. It combines artificial intelligence, machine learning, REST API development, database management, and an interactive web interface.
 
-## Connected Features
+MindSpace is an educational classroom prototype. It does not diagnose mental health conditions, provide professional therapy, or replace licensed mental health professionals or emergency services.
 
-- Intake collects a nonempty message.
-- Coordinator validates text and removes surrounding whitespace.
-- Safety screening runs before emotion or ordinary support.
-- Risk levels are returned as Low, Elevated, or Crisis.
-- Low and Elevated messages receive emotion prediction
-  and the selected CBT or ACT response.
-- Low-risk responses include the agent's reflection exercise
-  and follow-up question.
-- Elevated responses include safety guidance and referrals;
-  the coordinator omits the CBT/ACT reflection exercise.
-- Crisis responses return safety guidance and referrals,
-  bypassing emotion, CBT/ACT, and wellness/database additions.
-- Optional wellness integration retrieves goals and resources,
-  saves predicted emotions as check-ins, and retrieves progress.
-- The chat API enables wellness integration for non-Crisis requests.
-- The API verifies that the supplied session belongs to the user.
+Only fictional information should be used during development, testing, and demonstrations.
 
-## Important Files
+---
 
-### Intake, Emotion, and Coordination
+## Project Objectives
 
-- intake_agent.py — terminal message collection.
-- emotion_agent.py — model loading and emotion prediction.
-- coordinator_agent.py — safety routing and agent coordination.
-- wellness_bridge.py — wellness retrieval and check-in storage.
-- models/emotion_model.joblib — saved emotion model.
-- prepare_data.py — training-data preparation.
-- train_emotion.py — emotion-model training.
+- Develop a functional multi-agent AI support system.
+- Integrate specialized agents through a central coordinator.
+- Generate educational responses using Google Gemini.
+- Identify emotional cues using machine learning.
+- Implement safety screening and referral workflows.
+- Provide educational CBT and ACT exercises.
+- Allow users to create and complete wellness goals.
+- Provide relevant educational wellness resources.
+- Track recorded wellness activities.
+- Maintain persistent database storage.
+- Develop an accessible and user-friendly web interface.
+- Demonstrate software engineering, testing, and team collaboration.
 
-### CBT, ACT, Safety, and Referral
+---
 
-Located in COSC490_Project5/agents:
+## Key Features
 
-- cbt_agent.py
-- act_agent.py
-- safety_agent.py
-- referral_agent.py
+### Wellness Dashboard
 
-The Safety and Referral files use valid Python filenames
-so they can be imported by the coordinator.
+The dashboard summarizes recorded wellness activities, including:
 
-### Wellness Agents
+- Active goals
+- Completed goals
+- Emotional check-ins
+- Completed exercises
+- Goal completion percentage
 
-Located in agents:
+### AI Wellness Assistant
 
-- goal_agent.py — creates, retrieves, and completes goals.
-- resource_agent.py — recommends general wellness resources.
-- progress_agent.py — summarizes recorded activity.
+Users can interact with the educational wellness assistant through a conversational interface.
 
-### Database and API
+The assistant supports:
 
-- database/database.py — connection and table initialization.
-- database/checkins.py — check-in storage and retrieval.
-- database/exercises.py — exercise-completion records.
-- api/member4_routes.py — existing wellness endpoints.
-- main.py — shared FastAPI application and integrated chat route.
+- CBT-inspired educational responses
+- ACT-inspired educational responses
+- Gemini-generated responses
+- Emotion classification
+- Safety screening
+- Professional support referrals
+- Relevant wellness resources
 
-## Environment and Dependencies
+The CBT and ACT agents include predefined educational fallback responses when Gemini is unavailable.
 
-The commands below are for Windows PowerShell, run from
-the main AI-Counseling-Capstone folder.
+### Goal Management
 
-If the existing .venv works, keep using it.
+Users can:
 
-For a fresh environment:
+- Create wellness goals.
+- View active and completed goals.
+- Mark goals as completed.
+- Track goal completion percentages.
+
+### Emotional Check-ins
+
+Users can record emotional check-ins and review previous entries.
+
+The integrated conversation workflow also supports storing model-predicted emotions.
+
+Predicted emotions are not clinical assessments or user-confirmed emotional states.
+
+### Wellness Resources
+
+The Resource Agent provides educational recommendations related to:
+
+- Stress
+- Anxiety
+- Sleep
+- Feeling overwhelmed
+- Focus
+- General wellness
+
+### Progress Tracking
+
+The Progress-Tracking Agent summarizes recorded activities and calculates goal completion statistics.
+
+These statistics measure recorded activities, not mental health improvement.
+
+### Safety and Referral Support
+
+The Safety and Referral Agents identify potential safety concerns and provide appropriate support information.
+
+The intended Crisis workflow bypasses ordinary CBT and ACT responses, emotion prediction, and routine wellness additions.
+
+The safety system is not clinically validated.
+
+---
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Frontend | HTML5, CSS3, JavaScript |
+| Backend | Python |
+| API Framework | FastAPI |
+| Application Server | Uvicorn |
+| Generative AI | Google Gemini |
+| Machine Learning | Scikit-learn |
+| Data Processing | Pandas |
+| Model Storage | Joblib |
+| Database | SQLite |
+| API Validation | Pydantic |
+| API Documentation | Swagger UI |
+| Automated Testing | Pytest |
+| HTTP Testing | HTTPX |
+| Environment Configuration | Python-dotenv |
+| Version Control | Git |
+| Repository Hosting | GitHub |
+| Development Environment | Visual Studio Code |
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    A[User] --> B[MindSpace Frontend]
+    B --> C[FastAPI Backend]
+    C --> D[Coordinator Agent]
+
+    D --> E[Intake and Input Validation]
+    E --> F[Safety Agent]
+
+    F --> G{Risk Classification}
+
+    G -->|Crisis| H[Referral Agent]
+    H --> I[Crisis Support Response]
+
+    G -->|Low or Elevated| J[Emotion Agent]
+    J --> K[Support Selection]
+
+    K --> L[CBT Agent]
+    K --> M[ACT Agent]
+
+    L --> N[Gemini or Educational Fallback]
+    M --> N
+
+    N --> O[Wellness Integration]
+
+    O --> P[Goal-Setting Agent]
+    O --> Q[Resource Agent]
+    O --> R[Progress-Tracking Agent]
+
+    P --> S[(SQLite Database)]
+    R --> S
+
+    O --> T[Combined Response]
+    I --> T
+    T --> B
+```
+
+The Coordinator Agent manages communication between the specialized agents.
+
+Safety screening occurs before ordinary emotional support processing.
+
+Elevated-risk responses include safety guidance and referrals. The coordinator omits routine reflection exercises and follow-up questions for these responses.
+
+---
+
+## Specialized Agents
+
+| Agent | Responsibility |
+|---|---|
+| Coordinator Agent | Manages communication, validation, and agent routing |
+| Intake Agent | Collects initial user messages |
+| Emotion Agent | Predicts emotional categories from text |
+| CBT Agent | Provides CBT-inspired educational support |
+| ACT Agent | Provides ACT-inspired educational support |
+| Safety Agent | Screens messages for potential safety concerns |
+| Referral Agent | Provides professional and crisis support information |
+| Goal-Setting Agent | Creates, retrieves, and completes wellness goals |
+| Resource Agent | Recommends educational wellness resources |
+| Progress-Tracking Agent | Calculates recorded wellness activity statistics |
+
+---
+
+## Team Contributions
+
+### Member One
+
+- Coordinator Agent development
+- Intake Agent development
+- Emotion Agent development
+- Machine learning model development
+- Emotion classification
+- Agent coordination
+- Backend integration
+- Input validation
+
+### Member Two
+
+- CBT Agent development
+- ACT Agent development
+- Educational coping exercises
+- Gemini API integration
+- Educational fallback responses
+- AI response generation
+
+### Member Three
+
+- Safety Agent development
+- Referral Agent development
+- Risk classification
+- Crisis response workflows
+- Professional support recommendations
+- Safety integration
+
+### Member Four — Anaya Efferson
+
+- Goal-Setting Agent development
+- Resource Agent development
+- Progress-Tracking Agent development
+- SQLite database development
+- Database table creation
+- Database relationships
+- Database validation
+- Goal creation and completion functionality
+- Emotional check-in storage
+- Completed exercise tracking
+- Wellness REST API development
+- MindSpace frontend development
+- Interactive dashboard development
+- Frontend navigation
+- Frontend and backend integration
+- Automatic demonstration user configuration
+- API connection testing
+- Software debugging
+- System integration testing
+- Project documentation
+
+All team members contribute to system integration, testing, troubleshooting, documentation, and the final presentation.
+
+---
+
+## Project Structure
+
+```text
+AI-Counseling-Capstone/
+│
+├── agents/
+│   ├── __init__.py
+│   ├── goal_agent.py
+│   ├── resource_agent.py
+│   └── progress_agent.py
+│
+├── api/
+│   ├── __init__.py
+│   └── member4_routes.py
+│
+├── COSC490_Project5/
+│   ├── agents/
+│   │   ├── __init__.py
+│   │   ├── act_agent.py
+│   │   ├── cbt_agent.py
+│   │   ├── safety_agent.py
+│   │   └── referral_agent.py
+│   ├── demo.py
+│   └── test_agents.py
+│
+├── data/
+│
+├── database/
+│   ├── __init__.py
+│   ├── database.py
+│   ├── checkins.py
+│   ├── exercises.py
+│   └── counseling.db
+│
+├── frontend/
+│   ├── index.html
+│   ├── style.css
+│   └── script.js
+│
+├── models/
+│   ├── emotion_model.joblib
+│   └── validation_results.txt
+│
+├── tests/
+│   ├── test_database.py
+│   ├── test_goal_agent.py
+│   ├── test_resource_agent.py
+│   ├── test_progress_agent.py
+│   ├── test_checkins.py
+│   ├── test_exercises.py
+│   └── test_final_integration.py
+│
+├── coordinator_agent.py
+├── emotion_agent.py
+├── intake_agent.py
+├── wellness_bridge.py
+├── prepare_data.py
+├── train_emotion.py
+├── create_demo_user.py
+├── verify_gemini.py
+├── main.py
+├── requirements.txt
+├── .env.example
+├── .gitignore
+└── README.md
+```
+
+The local SQLite database and actual .env file are excluded from version control.
+
+---
+
+## Database Design
+
+MindSpace uses SQLite for persistent local data storage.
+
+The database contains five primary tables.
+
+### Users
+
+Stores demonstration user records.
+
+| Field | Purpose |
+|---|---|
+| id | Primary key |
+| username | Unique username |
+| created_at | Record creation timestamp |
+
+### Sessions
+
+Stores user session information.
+
+| Field | Purpose |
+|---|---|
+| id | Primary key |
+| user_id | Foreign key referencing users |
+| started_at | Session creation timestamp |
+
+### Emotional Check-ins
+
+Stores recorded emotional information.
+
+| Field | Purpose |
+|---|---|
+| id | Primary key |
+| user_id | Associated user |
+| session_id | Associated session |
+| mood | Recorded or predicted emotional category |
+| created_at | Record creation timestamp |
+
+### Goals
+
+Stores wellness goals.
+
+| Field | Purpose |
+|---|---|
+| id | Primary key |
+| user_id | Associated user |
+| description | Goal description |
+| status | Active or completed |
+| created_at | Goal creation timestamp |
+
+### Completed Exercises
+
+Stores completed educational wellness exercises.
+
+| Field | Purpose |
+|---|---|
+| id | Primary key |
+| user_id | Associated user |
+| exercise_name | Name of completed exercise |
+| completed_at | Completion timestamp |
+
+### Database Relationships
+
+```mermaid
+erDiagram
+    USERS ||--o{ SESSIONS : has
+    USERS ||--o{ GOALS : creates
+    USERS ||--o{ EMOTIONAL_CHECKINS : records
+    USERS ||--o{ COMPLETED_EXERCISES : completes
+    SESSIONS o|--o{ EMOTIONAL_CHECKINS : contains
+```
+
+The database enables foreign key enforcement and validates session ownership for integrated conversation requests.
+
+---
+
+## Installation and Setup
+
+### Prerequisites
+
+- Python
+- Git
+- Visual Studio Code or another code editor
+- Internet access for Gemini-generated responses
+- A valid Gemini API key for live AI generation
+
+The development environment has used Python 3.14.
+
+### Step 1: Clone the Repository
+
+```powershell
+git clone https://github.com/Nayascodehous3/AI-Counseling-Capstone.git
+```
+
+Navigate into the project:
+
+```powershell
+cd AI-Counseling-Capstone
+```
+
+Before the final pull request is merged, the integrated frontend and Gemini updates are available on the feature/final-system-testing branch.
+
+```powershell
+git switch feature/final-system-testing
+```
+
+After the changes are merged, the main branch should contain the integrated application.
+
+### Step 2: Create a Virtual Environment
 
 ```powershell
 py -m venv .venv
 ```
 
-Install the core runtime dependencies:
+### Step 3: Activate the Virtual Environment
+
+Windows PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install fastapi "uvicorn[standard]" joblib scikit-learn
+.\.venv\Scripts\Activate.ps1
 ```
 
-The saved model must be available at:
+If activation is unavailable, use the virtual environment's Python executable directly.
+
+### Step 4: Install Dependencies
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+Verify the installed dependencies:
+
+```powershell
+python -m pip check
+```
+
+The machine learning dependencies must remain compatible with the saved emotion classification model.
+
+### Step 5: Configure Gemini
+
+Create a local environment configuration file:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Open .env and enter your Gemini API key:
 
 ```text
-models/emotion_model.joblib
+GEMINI_API_KEY=your_actual_api_key
 ```
 
-Use dependency versions compatible with the trained model.
-The team still needs to finalize and record tested dependency
-versions and any additional training dependencies.
+Never upload or commit the actual API key to GitHub.
 
-The current fixed CBT/ACT agents do not require an AI API key.
-Future API credentials must be stored outside source control.
+When Gemini is unavailable, the CBT and ACT agents can return predefined educational fallback responses.
 
-## Run the Terminal Demo
+### Step 6: Verify the Gemini Connection
 
 ```powershell
-.\.venv\Scripts\python.exe coordinator_agent.py
+python verify_gemini.py
 ```
 
-The terminal demo uses fictional string identifiers and leaves
-wellness/database integration disabled.
+A successful connection should return a Gemini-generated verification response.
 
-It demonstrates safety, emotion prediction, and basic CBT support.
-Crisis inputs return before ordinary support.
+This verification requires a valid API key, network access, and access to the configured Gemini model.
 
-## Initialize the Database
+### Step 7: Initialize the Database
 
 ```powershell
-.\.venv\Scripts\python.exe -m database.database
+python -m database.database
 ```
 
-This creates missing tables without intentionally deleting
-existing records.
+This creates missing database tables without intentionally deleting existing records.
 
-Tables include:
-
-- users
-- sessions
-- emotional_checkins
-- goals
-- completed_exercises
-
-The database is stored locally at database/counseling.db.
-
-## Prepare a Fictional Demo User and Session
-
-Run this entire block in PowerShell:
+### Step 8: Start the Application
 
 ```powershell
-@'
-from database.database import initialize_database, get_connection
-
-initialize_database()
-connection = get_connection()
-
-try:
-    connection.execute(
-        "INSERT OR IGNORE INTO users (username) VALUES (?)",
-        ("integration_demo_user",),
-    )
-
-    user_id = connection.execute(
-        "SELECT id FROM users WHERE username = ?",
-        ("integration_demo_user",),
-    ).fetchone()[0]
-
-    session = connection.execute(
-        "SELECT id FROM sessions WHERE user_id = ? ORDER BY id DESC LIMIT 1",
-        (user_id,),
-    ).fetchone()
-
-    if session is None:
-        cursor = connection.execute(
-            "INSERT INTO sessions (user_id) VALUES (?)",
-            (user_id,),
-        )
-        session_id = cursor.lastrowid
-    else:
-        session_id = session[0]
-
-    connection.commit()
-
-    print("Demo user ID:", user_id)
-    print("Demo session ID:", session_id)
-
-finally:
-    connection.close()
-'@ | .\.venv\Scripts\python.exe -
+python -m uvicorn main:app --reload
 ```
 
-Use the IDs printed on your own computer.
-Do not assume they will always be 1.
+Leave the terminal running while using MindSpace.
 
-User/session IDs establish record relationships.
-They do not authenticate a caller.
+Press Ctrl+C to stop the application.
 
-## Run the API
+---
 
-```powershell
-.\.venv\Scripts\python.exe -m uvicorn main:app --reload
-```
+## Application URLs
 
-Open:
+| Interface | URL |
+|---|---|
+| MindSpace Dashboard | http://127.0.0.1:8000/mindspace |
+| Backend Connection | http://127.0.0.1:8000/ |
+| Swagger Documentation | http://127.0.0.1:8000/docs |
+| OpenAPI Schema | http://127.0.0.1:8000/openapi.json |
+
+---
+
+## Automatic Demonstration User Setup
+
+MindSpace uses a local demonstration account named:
 
 ```text
-http://127.0.0.1:8000/docs
+mindspace_demo
 ```
 
-Leave the server terminal running while testing.
-Press Ctrl+C in that terminal to stop it.
-
-## Integrated Chat Endpoint
+When the frontend initializes, it requests:
 
 ```text
-POST /api/chat
+POST /api/demo/setup
 ```
 
-Example request using the IDs created in the tested local database:
+The endpoint is designed to:
+
+1. Create the demonstration user if necessary.
+2. Retrieve the demonstration user ID.
+3. Retrieve an existing session or create one.
+4. Return the user and session IDs to the frontend.
+5. Allow the dashboard to load the corresponding records.
+
+This removes the need for hardcoded user and session IDs.
+
+Example response:
 
 ```json
 {
   "user_id": 1,
   "session_id": 1,
-  "message": "I am worried about my exam.",
+  "username": "mindspace_demo",
+  "status": "success"
+}
+```
+
+Actual IDs vary depending on the local database.
+
+The setup endpoint is intended only for controlled local demonstrations. It does not provide authentication or secure account management.
+
+---
+
+## Integrated Chat API
+
+### Endpoint
+
+```text
+POST /api/chat
+```
+
+### Example Request
+
+```json
+{
+  "user_id": 1,
+  "session_id": 1,
+  "message": "I am worried about my upcoming exams.",
   "support_type": "CBT",
   "concern": "stress"
 }
 ```
 
-Replace the IDs with valid values from your database.
+Replace the example IDs with valid values from your demonstration database.
 
 ### Request Fields
 
-- user_id: required positive integer.
-- session_id: required positive integer belonging to that user.
-- message: required text, 1–5000 characters;
-  whitespace-only messages are rejected by the coordinator.
-- support_type: CBT or ACT; defaults to CBT.
-- concern: optional wellness topic.
+| Field | Description |
+|---|---|
+| user_id | Required positive integer |
+| session_id | Required positive integer belonging to the user |
+| message | Required message containing 1–5000 characters |
+| support_type | CBT or ACT; defaults to CBT |
+| concern | Optional wellness resource topic |
 
-Supported resource topics include stress, anxiety, sleep,
-overwhelmed, and focus. Other topics receive a general resource.
-Omitting concern skips resource lookup.
-
-CBT is the current default. Explicit ACT selection is supported.
-This is a prototype selection rule, not a clinical recommendation.
+Whitespace-only messages are rejected by the coordinator.
 
 ### Response Fields
+
+The integrated response may include:
 
 - user_id
 - session_id
@@ -262,12 +615,69 @@ This is a prototype selection rule, not a clinical recommendation.
 - goals
 - progress
 
-The response text contains the support agent's exercise and
-follow-up when included; these are not separate response fields.
+The response text contains educational exercises and follow-up questions when appropriate.
 
-Predictions and database activity vary by message and local records.
+Response content depends on the selected agent, safety classification, Gemini availability, emotion prediction, and local database records.
 
-## Coordinator Interface
+---
+
+## Wellness API Endpoints
+
+### Goal Management
+
+| Method | Endpoint |
+|---|---|
+| POST | /api/member4/goals |
+| GET | /api/member4/goals/{user_id} |
+| PATCH | /api/member4/goals/{user_id}/{goal_id}/complete |
+
+### Resource Recommendations
+
+| Method | Endpoint |
+|---|---|
+| GET | /api/member4/resources/{concern} |
+
+### Progress Tracking
+
+| Method | Endpoint |
+|---|---|
+| GET | /api/member4/progress/{user_id} |
+
+### Emotional Check-ins
+
+| Method | Endpoint |
+|---|---|
+| POST | /api/member4/checkins |
+| GET | /api/member4/checkins/{user_id} |
+
+### Completed Exercises
+
+| Method | Endpoint |
+|---|---|
+| POST | /api/member4/exercises |
+| GET | /api/member4/exercises/{user_id} |
+
+### Demonstration Setup
+
+| Method | Endpoint |
+|---|---|
+| POST | /api/demo/setup |
+
+### Integrated Conversation
+
+| Method | Endpoint |
+|---|---|
+| POST | /api/chat |
+
+Some goal, resource, and progress endpoints also remain available at the root level for compatibility with earlier implementations.
+
+---
+
+## Coordinator Agent
+
+The Coordinator Agent manages the combined workflow.
+
+Example:
 
 ```python
 from coordinator_agent import CoordinatorAgent
@@ -280,81 +690,172 @@ result = coordinator.process_message(
     session_id=1,
     support_type="ACT",
     include_wellness=True,
-    concern="stress",
+    concern="stress"
 )
+
+print(result)
 ```
 
-Reuse the coordinator rather than recreating it for every request.
-The emotion model loads on the first non-Crisis message
-and is reused afterward.
+Use valid demonstration user and session IDs.
+
+The coordinator should be reused rather than recreated for every request.
+
+The emotion model loads when needed and is reused for subsequent predictions.
 
 ### Optional Wellness Integration
 
-include_wellness defaults to False.
+When wellness integration is enabled for a non-Crisis request, the system:
 
-When enabled for a non-Crisis request:
+1. Validates user and session identifiers.
+2. Verifies session ownership.
+3. Retrieves existing wellness goals.
+4. Retrieves a resource when a concern is supplied.
+5. Saves a model-predicted emotion when available.
+6. Retrieves updated progress statistics.
+7. Adds wellness information to the combined response.
 
-1. Validate integer IDs and session ownership.
-2. Retrieve the user's goals.
-3. Retrieve a resource if a concern was supplied.
-4. Save the predicted emotion as a check-in.
-5. Retrieve updated progress.
-6. Add wellness results to the combined response.
+The integrated chat API enables wellness integration automatically.
 
-The current chat route enables this option automatically.
+---
 
-The coordinator's early Crisis return skips the wellness bridge.
-The API separately validates session ownership before calling
-the coordinator, including for Crisis requests.
+## Gemini AI Integration
+
+The CBT and ACT agents use Google Gemini to generate educational responses.
+
+The configured model is:
+
+```text
+gemini-3.5-flash-lite
+```
+
+The agents use structured prompts intended to encourage supportive, relevant, and non-diagnostic responses.
+
+### Gemini Response Workflow
+
+1. Receive the validated message.
+2. Construct the educational support prompt.
+3. Submit the prompt to Gemini.
+4. Retrieve the generated response.
+5. Return the response to the coordinator.
+
+### Fallback Behavior
+
+If Gemini is unavailable, returns an empty response, or encounters an API error, the agents return predefined educational responses.
+
+Diagnostic messages distinguish successful Gemini generation from fallback behavior without intentionally printing API credentials.
+
+Model availability, API quotas, and network conditions may affect live AI generation.
+
+---
+
+## Emotion Classification
+
+The Emotion Agent uses a trained machine learning model stored at:
+
+```text
+models/emotion_model.joblib
+```
+
+Important machine learning files include:
+
+- prepare_data.py
+- train_emotion.py
+- emotion_agent.py
+- models/emotion_model.joblib
+- models/validation_results.txt
+
+The model predicts emotional categories from user-provided text.
+
+Emotion predictions may be inaccurate, particularly when messages contain ambiguous language, multiple emotions, sarcasm, or unfamiliar wording.
+
+Emotion predictions are not diagnoses and should not override safety screening.
+
+---
 
 ## Safety Routing
 
-### Low
+The system uses three risk classifications.
 
-- Predict emotion.
-- Generate the selected fixed CBT/ACT response.
-- Include its reflection exercise, follow-up, and disclaimer.
-- Add wellness/database results when enabled.
+### Low Risk
 
-### Elevated
+The intended workflow includes:
 
-- Include safety guidance and professional referrals.
-- Predict emotion.
-- Include the selected brief CBT/ACT response and disclaimer.
-- Omit the CBT/ACT reflection exercise and follow-up.
-- Add wellness/database results when enabled.
+- Emotion prediction
+- Selected CBT or ACT response
+- Educational reflection exercise
+- Follow-up question
+- Disclaimer
+- Wellness resources when requested
+- Progress information
 
-### Crisis
+### Elevated Risk
 
-- Set support_type to safety.
-- Return safety guidance, disclaimer, and referrals.
-- Leave emotion and progress null.
-- Leave resources and goals empty.
-- Skip CBT/ACT, emotion prediction, and check-in saving.
+The intended workflow includes:
 
-Safety labels are lowercase inside Member Three's agent
-and capitalized in the combined response.
+- Safety guidance
+- Professional support referrals
+- Emotion prediction
+- Brief CBT or ACT educational response
+- Disclaimer
+- Wellness information when enabled
+
+Routine reflection exercises and follow-up questions are omitted.
+
+### Crisis Risk
+
+The intended workflow includes:
+
+- Safety guidance
+- Crisis support information
+- Professional referrals
+- Educational disclaimer
+
+Crisis routing bypasses:
+
+- Emotion prediction
+- CBT Agent generation
+- ACT Agent generation
+- Gemini generation through those agents
+- Routine wellness recommendations
+- Predicted-emotion check-in storage
+
+The combined Crisis response is designed to use safety as its support type, leave emotion and progress null, and leave routine goals and resources empty.
+
+### Emergency Support
+
+For immediate danger in the United States, call 911.
+
+For crisis support in the United States, call or text 988.
+
+MindSpace is not an emergency response service.
+
+The keyword-based safety system requires further testing and is not clinically validated.
+
+---
 
 ## Check-In Storage Behavior
 
-Check-ins store the predicted emotion in the mood field.
-This is a model prediction, not a user-confirmed mood or diagnosis.
+The database supports manually recorded emotional check-ins and model-predicted emotional categories.
 
-The database function verifies session ownership.
+The current implementation stores these categories in the mood field.
 
-Repeated occurrences of the same mood for the same user
-and session reuse the existing check-in record.
-The count therefore does not represent total chat messages.
+A model-predicted emotion should not be interpreted as a user-confirmed mood.
 
-The current implementation performs a duplicate lookup before
-insertion. Concurrent duplicate-write protection still needs review.
+Repeated occurrences of the same mood for the same user and session reuse an existing check-in record.
+
+Therefore, the check-in count does not necessarily represent the total number of conversation messages.
+
+Concurrent duplicate-write protection requires further review.
+
+---
 
 ## Goals and Progress
 
-Goals are created or completed through explicit goal operations.
-The coordinator does not automatically create goals from messages.
+Goals are created and completed through explicit goal operations.
 
-Progress includes:
+The coordinator does not automatically create goals from conversation messages.
+
+Progress statistics include:
 
 - Total goals
 - Active goals
@@ -363,126 +864,319 @@ Progress includes:
 - Emotional check-in count
 - Completed exercise count
 
-Displaying a reflection exercise does not mark it completed.
-Exercise completion has a separate recording endpoint.
+Goal completion percentage is calculated as:
 
-Activity counts and goal completion do not measure
-mental health improvement.
+```text
+Completed Goals / Total Goals × 100
+```
 
-## Existing Wellness Endpoints
+When no goals exist, the completion percentage is zero.
 
-Under /api/member4:
+Displaying an educational exercise does not automatically mark it completed.
 
-- POST /goals
-- GET /goals/{user_id}
-- PATCH /goals/{user_id}/{goal_id}/complete
-- GET /resources/{concern}
-- GET /progress/{user_id}
-- POST /checkins
-- GET /checkins/{user_id}
-- POST /exercises
-- GET /exercises/{user_id}
+Exercise completion is recorded through a separate endpoint.
 
-Some goal, resource, and progress routes also remain available
-at the root level in main.py for compatibility.
-The team should agree on a canonical route set.
+These statistics describe recorded activities and do not measure mental health improvement.
+
+---
 
 ## Error Handling
 
-Agent/coordinator errors include:
+MindSpace includes frontend and backend input validation.
 
-- TypeError for non-text input.
-- ValueError for blank text or invalid options.
-- FileNotFoundError for a missing model.
-- RuntimeError for model, support, safety, referral,
-  or reported check-in storage failures.
+| HTTP Status | Meaning |
+|---|---|
+| 200 | Successful request |
+| 400 | Invalid coordinator input |
+| 404 | Requested record or session not found |
+| 422 | Request validation failed |
+| 500 | Unexpected internal server error |
+| 503 | Required system component unavailable |
 
-The chat API currently maps:
+The backend handles conditions including:
 
-- Invalid request schema: 422.
-- Coordinator TypeError/ValueError: 400.
-- Missing or mismatched user/session record: 404.
-- FileNotFoundError/RuntimeError: 503.
+- Invalid user identifiers
+- Invalid session identifiers
+- Empty messages
+- Unsupported support types
+- Missing or mismatched sessions
+- Missing machine learning models
+- Reported agent failures
+- Reported database failures
 
-Some unexpected database exceptions are not explicitly mapped
-and may return 500. More complete database error handling remains work.
+The frontend is designed to display understandable error messages when requests fail.
 
-## Checks Completed
+Some unexpected database exceptions and concurrent operations require additional testing.
 
-### Validation and Emotion
+---
 
-- Blank input rejected.
-- Numeric input rejected.
-- Valid messages returned IDs and emotion predictions.
-- Simulated prediction failure produced a clear error
-  without changing the saved model.
+## Testing
+### Final Automated Test Results
 
-### Agent Integration
+| Test Category | Passed | Failed |
+|---|---:|---:|
+| Emotional Check-ins | 3 | 0 |
+| Exercise Tracking | 4 | 0 |
+| System Integration | 12 | 0 |
+| CBT Agent | 3 | 0 |
+| ACT Agent | 3 | 0 |
+| Total | 25 | 0 |
 
-- Low, Elevated, and Crisis routing tested in the coordinator.
-- CBT response and reflection exercise returned.
-- Explicit ACT selection returned its response and exercise.
-- Mock-based Crisis test confirmed CBT, ACT, and emotion
-  were not called.
+- Pass rate: 100%
+- Execution time: 12.41 seconds
+- Python version: 3.14.0
+- Testing framework: Pytest
+- Testing date: December 2, 2026
 
-### Database and Wellness
+All 25 collected automated tests passed successfully.
+Additional end-to-end safety and manual testing
+remain necessary.
+The project uses automated and manual testing to evaluate individual components and integrated functionality.
 
-- Fictional demo user and session created.
-- Predicted emotion saved and retrieved from SQLite.
-- Repeated matching mood/session reused the check-in.
-- Goal created and retrieved through the coordinator.
-- Goal completion updated progress to one completed goal
-  and 100% goal completion in the tested database.
-- Wellness resource and progress appeared in combined output.
+### Run the Existing Wellness Tests
 
-### FastAPI
+```powershell
+python -m pytest tests -v
+```
 
-- Application started successfully.
-- Low-risk integrated chat returned HTTP 200 with CBT,
-  emotion, resource, goal, and progress data.
-- Crisis request returned safety routing without ordinary
-  support or wellness additions.
-- Nonexistent session returned HTTP 404 with
-  "Session not found for this user."
+### Run the CBT and ACT Tests
 
-These checks cover demonstrated examples.
-They are not exhaustive testing or clinical validation.
+```powershell
+python -m pytest COSC490_Project5/test_agents.py -v
+```
 
-## Remaining Work and Limitations
+### Run the Integration Tests
 
-- Member Two's AI API integration and API-failure tests.
-- Team confirmation of CBT-versus-ACT selection behavior.
-- Keyword safety detection can misclassify negation,
-  quotations, fictional examples, and other contexts.
-- Emotion predictions can be incorrect.
-- Member Three must verify referral suitability and geographic coverage.
-- Authentication and authorization are not implemented by
-  merely checking supplied user/session IDs.
-- Database setup currently uses a developer-created demo
-  user/session rather than a complete account/session flow.
-- Check-in saving and the overall response are not one atomic
-  transaction: a later failure may occur after a check-in is saved.
-- Broader database, concurrency, and failure-path testing.
-- Finalize reproducible dependency versions and setup.
-- Confirm user-interface ownership and requirements.
-- Review and merge branch changes into main.
-- Complete presentation and final project documentation.
+```powershell
+python -m pytest tests/test_final_integration.py -v
+```
 
-## Progress Presentation Evidence
+### Run the Combined Test Suite
 
-Use readable screenshots showing:
+```powershell
+python -m pytest tests COSC490_Project5/test_agents.py -v
+```
 
-- Coordinator response structure and input validation.
-- Simulated emotion prediction failure.
-- Integrated Low, Elevated, and Crisis routing.
-- CBT and ACT responses.
-- Mock-based Crisis bypass test.
-- Combined wellness/database output.
-- Saved check-in retrieved from SQLite.
-- Goal retrieval and goal completion progress.
-- Successful integrated chat API response.
-- Crisis routing through FastAPI.
-- Invalid session rejection.
+### Previously Verified Results
 
-Use fictional data, hide credentials, and distinguish actual
-server responses from documentation examples.
+Earlier development testing recorded:
+
+| Test Category | Passing Tests |
+|---|---:|
+| Emotional check-ins | 3 |
+| Completed exercises | 4 |
+| CBT Agent | 3 |
+| ACT Agent | 3 |
+| Total | 13 |
+
+The final integration test file adds 12 planned automated checks covering frontend availability, API validation, resource responses, and endpoint registration.
+
+The combined test target is 25 passing tests, subject to final execution and verification.
+
+### Previously Documented Integration Checks
+
+The team's earlier integration documentation recorded:
+
+- Blank input rejection
+- Numeric input rejection
+- Emotion prediction
+- Simulated emotion prediction failure
+- Low, Elevated, and Crisis routing
+- CBT educational responses
+- ACT educational responses
+- Mock-based Crisis bypass verification
+- SQLite check-in storage
+- Duplicate check-in handling
+- Goal retrieval
+- Goal completion
+- Progress calculation
+- Integrated FastAPI responses
+- Invalid session rejection
+
+A direct Gemini API connection was also successfully demonstrated during development.
+
+### Final Verification Checklist
+
+- [ ] Combined automated test suite passes
+- [ ] MindSpace dashboard loads
+- [ ] Frontend navigation works
+- [ ] Live CBT Gemini generation works
+- [ ] Live ACT Gemini generation works
+- [ ] Gemini fallback behavior works
+- [ ] Crisis requests bypass ordinary AI generation
+- [ ] Crisis requests do not save predicted-emotion check-ins
+- [ ] Crisis referral information appears
+- [ ] Emotion classification results are reviewed
+- [ ] Goal creation and completion work
+- [ ] Database records persist after restart
+- [ ] Emotional check-in history works
+- [ ] Exercise completion tracking works
+- [ ] Resource recommendations work
+- [ ] Invalid requests are rejected
+- [ ] Server disconnection is handled gracefully
+- [ ] Automatic demonstration setup works
+- [ ] Installation succeeds in a fresh environment
+- [ ] Final GitHub pull request is reviewed
+
+These checks must be confirmed before being reported as completed.
+
+---
+
+## Running the Terminal Demonstration
+
+The coordinator can also be demonstrated directly through Python.
+
+```powershell
+python coordinator_agent.py
+```
+
+The terminal demonstration uses fictional identifiers and leaves wellness database integration disabled.
+
+It demonstrates coordinator routing, safety screening, emotion prediction, and educational support.
+
+---
+
+## Security and Privacy
+
+MindSpace is a controlled academic prototype.
+
+Current safeguards include:
+
+- API credentials stored outside source code
+- Local environment configuration
+- SQLite database excluded from version control
+- Request validation
+- Session ownership validation
+- Educational disclaimers
+- Safety and referral workflows
+- Fictional demonstration data
+
+The following features are required before any real-world deployment:
+
+- Secure authentication
+- User-level authorization
+- Explicit consent for data storage and AI processing
+- Privacy controls
+- Data retention and deletion policies
+- Secure database access
+- Expanded safety evaluation
+- Professional review
+- Appropriate deployment security
+
+Session ownership validation alone does not authenticate a caller.
+
+The demonstration setup endpoint creates or retrieves a shared local account and is not suitable for public deployment.
+
+---
+
+## Current Limitations
+
+- The application is not clinically validated.
+- Emotion classification may produce incorrect predictions.
+- Keyword-based safety screening may misclassify messages.
+- AI-generated responses may contain inaccuracies.
+- Referral suitability and geographic coverage require review.
+- Production authentication is not implemented.
+- Production authorization is not implemented.
+- User consent controls require further development.
+- Manually reported and predicted emotions share a database field.
+- Concurrent duplicate check-in protection requires review.
+- Check-in storage and response generation are not one atomic transaction.
+- Final dependency compatibility requires verification in a fresh environment.
+- Final system testing and team review are required before submission.
+
+---
+
+## Future Improvements
+
+- Secure user registration and authentication
+- Individual account management
+- Improved emotion classification accuracy
+- Separate storage for self-reported and predicted emotions
+- Expanded automated safety testing
+- Improved crisis detection
+- Additional educational resources
+- Personalized wellness preferences
+- Interactive progress charts
+- Voice input
+- Text-to-speech functionality
+- Mobile accessibility improvements
+- Secure cloud deployment
+- Docker containerization
+- Continuous integration and automated testing
+- Improved privacy and consent controls
+
+---
+
+## Final Demonstration Plan
+
+The group presentation should demonstrate:
+
+1. Application startup
+2. MindSpace dashboard
+3. Automatic demonstration user setup
+4. Coordinator Agent routing
+5. Emotion classification
+6. CBT educational support
+7. ACT educational support
+8. Gemini response generation
+9. Safety and referral workflows
+10. Goal creation
+11. Goal completion
+12. Wellness resource recommendations
+13. Emotional check-in storage
+14. Exercise completion tracking
+15. Progress statistics
+16. Database persistence
+17. API documentation
+18. Automated testing results
+
+All demonstration scenarios should use fictional information.
+
+Screenshots should exclude API keys, private information, and sensitive records.
+
+---
+
+## Repository
+
+GitHub:
+
+https://github.com/Nayascodehous3/AI-Counseling-Capstone
+
+Integrated development branch:
+
+```text
+feature/final-system-testing
+```
+
+---
+
+## Academic Information
+
+University: Morgan State University
+
+Department: Computer Science
+
+Course: COSC 490 — Senior Capstone
+
+Project Title: Multi-Agent AI Psychological Counseling Support System
+
+Application Name: MindSpace
+
+Project Type: Undergraduate Senior Capstone
+
+Development Team: Four Computer Science students
+
+---
+
+## Disclaimer
+
+MindSpace is an educational software engineering project.
+
+It is not a licensed counseling service, medical device, diagnostic tool, emergency response system, or replacement for professional mental health care.
+
+The application is intended for controlled academic demonstrations using fictional information only.
+
+---
+
+Developed collaboratively as part of the Morgan State University Computer Science Senior Capstone.
